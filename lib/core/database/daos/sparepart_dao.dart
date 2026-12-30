@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../seed/sparepart_seed.dart';
 import '../../utils/normalize.dart';
 import '../app_database.dart';
 import '../tables.dart';
@@ -103,4 +104,44 @@ class SparepartDao extends DatabaseAccessor<AppDatabase>
       return lama?.fotoFile;
     });
   }
+
+  /// Kode yang sudah ada dilewati utuh (relasinya juga tidak diubah).
+  /// Motor yang tidak ditemukan dilewati. Hasil: jumlah part yang masuk.
+  Future<int> insertSeed(List<PartSeed> data) => transaction(() async {
+    final motorAda = await select(motors).get();
+    var jumlah = 0;
+    for (final s in data) {
+      final baru = await into(spareparts).insertReturningOrNull(
+        SparepartsCompanion.insert(
+          kodePart: normalizeKode(s.kode),
+          namaResmi: s.resmi,
+          namaPasaran: Value(s.pasaran),
+          moving: 'fast',
+          catatan: Value(
+            'Verifikasi kode ke DMS sebelum dipakai.'
+            '${s.cek == null ? '' : ' Cek: ${s.cek}.'}',
+          ),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
+      if (baru == null) continue;
+      jumlah++;
+      for (final m in motorAda) {
+        final cocok = s.motor.any(
+          (r) =>
+              r.$1.toLowerCase() == m.nama.trim().toLowerCase() &&
+              r.$2.toLowerCase() == m.kodeModel.trim().toLowerCase(),
+        );
+        if (cocok) {
+          await into(sparepartMotors).insert(
+            SparepartMotorsCompanion.insert(
+              sparepartId: baru.id,
+              motorId: m.id,
+            ),
+          );
+        }
+      }
+    }
+    return jumlah;
+  });
 }

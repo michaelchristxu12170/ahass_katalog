@@ -69,8 +69,9 @@ class _MotorFormPageState extends State<MotorFormPage> {
     final teks = v ?? '';
     if (teks.isEmpty) return wajib ? 'Wajib diisi' : null;
     final tahun = int.tryParse(teks);
-    if (tahun == null || tahun < 1900 || tahun > 2100)
+    if (tahun == null || tahun < 1900 || tahun > 2100) {
       return 'Tahun tidak valid';
+    }
     return null;
   }
 

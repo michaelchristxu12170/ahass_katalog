@@ -1,19 +1,67 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/database/daos/motor_dao.dart';
+import '../../core/database/app_database.dart';
 import '../../core/seed/motor_seed.dart';
+import '../../core/seed/sparepart_seed.dart';
 import '../../core/services/seed_service.dart';
 
-class SetelanPage extends StatefulWidget {
-  const SetelanPage({super.key, required this.dao});
+class SetelanPage extends StatelessWidget {
+  const SetelanPage({super.key, required this.db});
 
-  final MotorDao dao;
+  final AppDatabase db;
 
   @override
-  State<SetelanPage> createState() => _SetelanPageState();
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Setelan')),
+      body: ListView(
+        children: [
+          _TombolSeed(
+            judul: 'Muat Daftar Motor Awal',
+            keterangan: '${daftarMotorAwal.length} motor, hanya bisa sekali',
+            satuan: 'motor',
+            sudahDimuat: seedSudahDimuat,
+            tandai: tandaiSeedDimuat,
+            muat: () => db.motorDao.insertSeed(daftarMotorAwal),
+          ),
+          _TombolSeed(
+            judul: 'Muat Sparepart Fast Moving Awal',
+            keterangan:
+                '${daftarSparepartAwal.length} part tanpa harga, hanya bisa '
+                'sekali. Muat motor dulu agar relasinya terisi.',
+            satuan: 'sparepart',
+            sudahDimuat: seedPartSudahDimuat,
+            tandai: tandaiSeedPartDimuat,
+            muat: () => db.sparepartDao.insertSeed(daftarSparepartAwal),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _SetelanPageState extends State<SetelanPage> {
+class _TombolSeed extends StatefulWidget {
+  const _TombolSeed({
+    required this.judul,
+    required this.keterangan,
+    required this.satuan,
+    required this.sudahDimuat,
+    required this.tandai,
+    required this.muat,
+  });
+
+  final String judul;
+  final String keterangan;
+  final String satuan;
+  final Future<bool> Function() sudahDimuat;
+  final Future<void> Function() tandai;
+  final Future<int> Function() muat;
+
+  @override
+  State<_TombolSeed> createState() => _TombolSeedState();
+}
+
+class _TombolSeedState extends State<_TombolSeed> {
   bool? _sudah; // null = sedang memeriksa / memuat
 
   @override
@@ -23,7 +71,7 @@ class _SetelanPageState extends State<SetelanPage> {
   }
 
   Future<void> _periksa() async {
-    final sudah = await seedSudahDimuat();
+    final sudah = await widget.sudahDimuat();
     if (mounted) setState(() => _sudah = sudah);
   }
 
@@ -32,10 +80,10 @@ class _SetelanPageState extends State<SetelanPage> {
     var berhasil = false;
     String pesan;
     try {
-      final jumlah = await widget.dao.insertSeed(daftarMotorAwal);
-      await tandaiSeedDimuat();
+      final jumlah = await widget.muat();
+      await widget.tandai();
       berhasil = true;
-      pesan = '$jumlah motor ditambahkan';
+      pesan = '$jumlah ${widget.satuan} ditambahkan';
     } catch (e) {
       pesan = 'Gagal memuat: $e';
     }
@@ -46,23 +94,14 @@ class _SetelanPageState extends State<SetelanPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Setelan')),
-      body: ListView(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.playlist_add),
-            title: const Text('Muat Daftar Motor Awal'),
-            subtitle: Text(
-              _sudah == true
-                  ? 'Sudah pernah dimuat'
-                  : '${daftarMotorAwal.length} motor, hanya bisa sekali',
-            ),
-            enabled: _sudah == false,
-            onTap: _muat,
-          ),
-        ],
+    return ListTile(
+      leading: const Icon(Icons.playlist_add),
+      title: Text(widget.judul),
+      subtitle: Text(
+        _sudah == true ? 'Sudah pernah dimuat' : widget.keterangan,
       ),
+      enabled: _sudah == false,
+      onTap: _muat,
     );
   }
 }

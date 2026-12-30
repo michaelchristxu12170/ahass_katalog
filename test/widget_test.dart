@@ -1,5 +1,7 @@
 import 'package:ahass_katalog/core/seed/motor_seed.dart';
+import 'package:ahass_katalog/core/seed/sparepart_seed.dart';
 import 'package:ahass_katalog/core/utils/normalize.dart';
+import 'package:ahass_katalog/core/utils/rupiah.dart';
 import 'package:ahass_katalog/core/utils/selisih.dart';
 import 'package:ahass_katalog/features/motor/motor_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,5 +35,24 @@ void main() {
     expect(cocok('beat 2018'), isTrue);
     expect(cocok('k81'), isTrue);
     expect(cocok('2020'), isFalse);
+  });
+
+  test('format rupiah', () {
+    expect(rupiah(null), '-');
+    expect(rupiah(1250000), 'Rp 1.250.000');
+    expect(rupiah(-500), '-Rp 500');
+    expect(teksSelisih(10000, 12500), 'Rp 2.500 (25,0%)');
+    expect(teksSelisih(0, 12500), '-');
+  });
+
+  test('seed sparepart: kode unik dan relasi menunjuk motor di seed', () {
+    final motor = {
+      for (final (nama, _, kode, _, _, _) in daftarMotorAwal) (nama, kode),
+    };
+    final kode = {for (final s in daftarSparepartAwal) normalizeKode(s.kode)};
+    expect(kode.length, daftarSparepartAwal.length);
+    for (final s in daftarSparepartAwal) {
+      expect(motor.containsAll(s.motor), isTrue, reason: s.kode);
+    }
   });
 }

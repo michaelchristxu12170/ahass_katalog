@@ -1,3 +1,5 @@
+// Self-reference pada check() memang pola Drift.
+// ignore_for_file: recursive_getters
 import 'package:drift/drift.dart';
 
 class Spareparts extends Table {
@@ -7,7 +9,6 @@ class Spareparts extends Table {
   TextColumn get namaPasaran => text().nullable()();
   IntColumn get hargaCdn => integer().nullable()();
   IntColumn get hargaJual => integer().nullable()();
-  // ignore: recursive_getters
   TextColumn get moving => text().check(moving.isIn(const ['fast', 'slow']))();
   TextColumn get catatan => text().nullable()();
   TextColumn get fotoFile => text().nullable()(); // nama file saja
@@ -24,7 +25,6 @@ class Motors extends Table {
   IntColumn get tahunSelesai => integer().nullable()(); // null = sekarang
 
   // null = belum dikategorikan
-  // ignore: recursive_getters
   TextColumn get kategori => text().nullable().check(
     kategori.isIn(const ['matic', 'bebek', 'sport']),
   )();

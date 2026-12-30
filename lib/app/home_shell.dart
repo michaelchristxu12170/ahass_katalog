@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/database/app_database.dart';
 import '../core/services/foto_service.dart';
+import '../features/katalog/katalog_page.dart';
 import '../features/motor/motor_page.dart';
 import '../features/setelan/setelan_page.dart';
 
@@ -24,10 +25,10 @@ class _HomeShellState extends State<HomeShell> {
       body: IndexedStack(
         index: _tab,
         children: [
-          const _Placeholder('Katalog'),
+          KatalogPage(db: widget.db, foto: widget.foto),
           MotorPage(dao: widget.db.motorDao, foto: widget.foto),
           const _Placeholder('Belajar'),
-          SetelanPage(dao: widget.db.motorDao),
+          SetelanPage(db: widget.db),
         ],
       ),
       // NavigationBar sudah menangani safe area bawah.

@@ -22,6 +22,8 @@ Android pribadi, Flutter (dev di Windows), offline-first. Keputusan di sini FINA
 - Backup wajib memuat `kategori` dan `foto_file` motor, isi foto (base64), dan `seedDimuat`; restore mengaktifkan penanda seed jika true.
 - Tahap Belajar = schemaVersion 3.
 
+- Seed sparepart fast moving: sekali pakai, penanda `seed_part_v1.done`, harga kosong. Backup memuat `seedPartDimuat`; restore mengaktifkan penandanya.
+
 ## UI
 - Merah #CC0000–#E60012, putih, hitam arang; tombol/kartu 3D di area game.
 - 4 tab: Katalog, Motor, Belajar (placeholder di Tahap 1), Setelan/Progres. Buku Saku lewat ikon di atas Katalog.
