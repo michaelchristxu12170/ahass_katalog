@@ -728,6 +728,29 @@ class $MotorsTable extends Motors with TableInfo<$MotorsTable, Motor> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _kategoriMeta = const VerificationMeta(
+    'kategori',
+  );
+  @override
+  late final GeneratedColumn<String> kategori = GeneratedColumn<String>(
+    'kategori',
+    aliasedName,
+    true,
+    check: () => kategori.isIn(const ['matic', 'bebek', 'sport']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fotoFileMeta = const VerificationMeta(
+    'fotoFile',
+  );
+  @override
+  late final GeneratedColumn<String> fotoFile = GeneratedColumn<String>(
+    'foto_file',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -736,6 +759,8 @@ class $MotorsTable extends Motors with TableInfo<$MotorsTable, Motor> {
     kodeModel,
     tahunMulai,
     tahunSelesai,
+    kategori,
+    fotoFile,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -789,6 +814,18 @@ class $MotorsTable extends Motors with TableInfo<$MotorsTable, Motor> {
         ),
       );
     }
+    if (data.containsKey('kategori')) {
+      context.handle(
+        _kategoriMeta,
+        kategori.isAcceptableOrUnknown(data['kategori']!, _kategoriMeta),
+      );
+    }
+    if (data.containsKey('foto_file')) {
+      context.handle(
+        _fotoFileMeta,
+        fotoFile.isAcceptableOrUnknown(data['foto_file']!, _fotoFileMeta),
+      );
+    }
     return context;
   }
 
@@ -826,6 +863,14 @@ class $MotorsTable extends Motors with TableInfo<$MotorsTable, Motor> {
         DriftSqlType.int,
         data['${effectivePrefix}tahun_selesai'],
       ),
+      kategori: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kategori'],
+      ),
+      fotoFile: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}foto_file'],
+      ),
     );
   }
 
@@ -842,6 +887,8 @@ class Motor extends DataClass implements Insertable<Motor> {
   final String kodeModel;
   final int tahunMulai;
   final int? tahunSelesai;
+  final String? kategori;
+  final String? fotoFile;
   const Motor({
     required this.id,
     required this.nama,
@@ -849,6 +896,8 @@ class Motor extends DataClass implements Insertable<Motor> {
     required this.kodeModel,
     required this.tahunMulai,
     this.tahunSelesai,
+    this.kategori,
+    this.fotoFile,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -860,6 +909,12 @@ class Motor extends DataClass implements Insertable<Motor> {
     map['tahun_mulai'] = Variable<int>(tahunMulai);
     if (!nullToAbsent || tahunSelesai != null) {
       map['tahun_selesai'] = Variable<int>(tahunSelesai);
+    }
+    if (!nullToAbsent || kategori != null) {
+      map['kategori'] = Variable<String>(kategori);
+    }
+    if (!nullToAbsent || fotoFile != null) {
+      map['foto_file'] = Variable<String>(fotoFile);
     }
     return map;
   }
@@ -874,6 +929,12 @@ class Motor extends DataClass implements Insertable<Motor> {
       tahunSelesai: tahunSelesai == null && nullToAbsent
           ? const Value.absent()
           : Value(tahunSelesai),
+      kategori: kategori == null && nullToAbsent
+          ? const Value.absent()
+          : Value(kategori),
+      fotoFile: fotoFile == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fotoFile),
     );
   }
 
@@ -889,6 +950,8 @@ class Motor extends DataClass implements Insertable<Motor> {
       kodeModel: serializer.fromJson<String>(json['kodeModel']),
       tahunMulai: serializer.fromJson<int>(json['tahunMulai']),
       tahunSelesai: serializer.fromJson<int?>(json['tahunSelesai']),
+      kategori: serializer.fromJson<String?>(json['kategori']),
+      fotoFile: serializer.fromJson<String?>(json['fotoFile']),
     );
   }
   @override
@@ -901,6 +964,8 @@ class Motor extends DataClass implements Insertable<Motor> {
       'kodeModel': serializer.toJson<String>(kodeModel),
       'tahunMulai': serializer.toJson<int>(tahunMulai),
       'tahunSelesai': serializer.toJson<int?>(tahunSelesai),
+      'kategori': serializer.toJson<String?>(kategori),
+      'fotoFile': serializer.toJson<String?>(fotoFile),
     };
   }
 
@@ -911,6 +976,8 @@ class Motor extends DataClass implements Insertable<Motor> {
     String? kodeModel,
     int? tahunMulai,
     Value<int?> tahunSelesai = const Value.absent(),
+    Value<String?> kategori = const Value.absent(),
+    Value<String?> fotoFile = const Value.absent(),
   }) => Motor(
     id: id ?? this.id,
     nama: nama ?? this.nama,
@@ -918,6 +985,8 @@ class Motor extends DataClass implements Insertable<Motor> {
     kodeModel: kodeModel ?? this.kodeModel,
     tahunMulai: tahunMulai ?? this.tahunMulai,
     tahunSelesai: tahunSelesai.present ? tahunSelesai.value : this.tahunSelesai,
+    kategori: kategori.present ? kategori.value : this.kategori,
+    fotoFile: fotoFile.present ? fotoFile.value : this.fotoFile,
   );
   Motor copyWithCompanion(MotorsCompanion data) {
     return Motor(
@@ -931,6 +1000,8 @@ class Motor extends DataClass implements Insertable<Motor> {
       tahunSelesai: data.tahunSelesai.present
           ? data.tahunSelesai.value
           : this.tahunSelesai,
+      kategori: data.kategori.present ? data.kategori.value : this.kategori,
+      fotoFile: data.fotoFile.present ? data.fotoFile.value : this.fotoFile,
     );
   }
 
@@ -942,14 +1013,24 @@ class Motor extends DataClass implements Insertable<Motor> {
           ..write('subVarian: $subVarian, ')
           ..write('kodeModel: $kodeModel, ')
           ..write('tahunMulai: $tahunMulai, ')
-          ..write('tahunSelesai: $tahunSelesai')
+          ..write('tahunSelesai: $tahunSelesai, ')
+          ..write('kategori: $kategori, ')
+          ..write('fotoFile: $fotoFile')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, nama, subVarian, kodeModel, tahunMulai, tahunSelesai);
+  int get hashCode => Object.hash(
+    id,
+    nama,
+    subVarian,
+    kodeModel,
+    tahunMulai,
+    tahunSelesai,
+    kategori,
+    fotoFile,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -959,7 +1040,9 @@ class Motor extends DataClass implements Insertable<Motor> {
           other.subVarian == this.subVarian &&
           other.kodeModel == this.kodeModel &&
           other.tahunMulai == this.tahunMulai &&
-          other.tahunSelesai == this.tahunSelesai);
+          other.tahunSelesai == this.tahunSelesai &&
+          other.kategori == this.kategori &&
+          other.fotoFile == this.fotoFile);
 }
 
 class MotorsCompanion extends UpdateCompanion<Motor> {
@@ -969,6 +1052,8 @@ class MotorsCompanion extends UpdateCompanion<Motor> {
   final Value<String> kodeModel;
   final Value<int> tahunMulai;
   final Value<int?> tahunSelesai;
+  final Value<String?> kategori;
+  final Value<String?> fotoFile;
   const MotorsCompanion({
     this.id = const Value.absent(),
     this.nama = const Value.absent(),
@@ -976,6 +1061,8 @@ class MotorsCompanion extends UpdateCompanion<Motor> {
     this.kodeModel = const Value.absent(),
     this.tahunMulai = const Value.absent(),
     this.tahunSelesai = const Value.absent(),
+    this.kategori = const Value.absent(),
+    this.fotoFile = const Value.absent(),
   });
   MotorsCompanion.insert({
     this.id = const Value.absent(),
@@ -984,6 +1071,8 @@ class MotorsCompanion extends UpdateCompanion<Motor> {
     this.kodeModel = const Value.absent(),
     required int tahunMulai,
     this.tahunSelesai = const Value.absent(),
+    this.kategori = const Value.absent(),
+    this.fotoFile = const Value.absent(),
   }) : nama = Value(nama),
        tahunMulai = Value(tahunMulai);
   static Insertable<Motor> custom({
@@ -993,6 +1082,8 @@ class MotorsCompanion extends UpdateCompanion<Motor> {
     Expression<String>? kodeModel,
     Expression<int>? tahunMulai,
     Expression<int>? tahunSelesai,
+    Expression<String>? kategori,
+    Expression<String>? fotoFile,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1001,6 +1092,8 @@ class MotorsCompanion extends UpdateCompanion<Motor> {
       if (kodeModel != null) 'kode_model': kodeModel,
       if (tahunMulai != null) 'tahun_mulai': tahunMulai,
       if (tahunSelesai != null) 'tahun_selesai': tahunSelesai,
+      if (kategori != null) 'kategori': kategori,
+      if (fotoFile != null) 'foto_file': fotoFile,
     });
   }
 
@@ -1011,6 +1104,8 @@ class MotorsCompanion extends UpdateCompanion<Motor> {
     Value<String>? kodeModel,
     Value<int>? tahunMulai,
     Value<int?>? tahunSelesai,
+    Value<String?>? kategori,
+    Value<String?>? fotoFile,
   }) {
     return MotorsCompanion(
       id: id ?? this.id,
@@ -1019,6 +1114,8 @@ class MotorsCompanion extends UpdateCompanion<Motor> {
       kodeModel: kodeModel ?? this.kodeModel,
       tahunMulai: tahunMulai ?? this.tahunMulai,
       tahunSelesai: tahunSelesai ?? this.tahunSelesai,
+      kategori: kategori ?? this.kategori,
+      fotoFile: fotoFile ?? this.fotoFile,
     );
   }
 
@@ -1043,6 +1140,12 @@ class MotorsCompanion extends UpdateCompanion<Motor> {
     if (tahunSelesai.present) {
       map['tahun_selesai'] = Variable<int>(tahunSelesai.value);
     }
+    if (kategori.present) {
+      map['kategori'] = Variable<String>(kategori.value);
+    }
+    if (fotoFile.present) {
+      map['foto_file'] = Variable<String>(fotoFile.value);
+    }
     return map;
   }
 
@@ -1054,7 +1157,9 @@ class MotorsCompanion extends UpdateCompanion<Motor> {
           ..write('subVarian: $subVarian, ')
           ..write('kodeModel: $kodeModel, ')
           ..write('tahunMulai: $tahunMulai, ')
-          ..write('tahunSelesai: $tahunSelesai')
+          ..write('tahunSelesai: $tahunSelesai, ')
+          ..write('kategori: $kategori, ')
+          ..write('fotoFile: $fotoFile')
           ..write(')'))
         .toString();
   }
@@ -1753,6 +1858,8 @@ typedef $$MotorsTableCreateCompanionBuilder = MotorsCompanion Function({
   Value<String> kodeModel,
   required int tahunMulai,
   Value<int?> tahunSelesai,
+  Value<String?> kategori,
+  Value<String?> fotoFile,
 });
 typedef $$MotorsTableUpdateCompanionBuilder = MotorsCompanion Function({
   Value<int> id,
@@ -1761,6 +1868,8 @@ typedef $$MotorsTableUpdateCompanionBuilder = MotorsCompanion Function({
   Value<String> kodeModel,
   Value<int> tahunMulai,
   Value<int?> tahunSelesai,
+  Value<String?> kategori,
+  Value<String?> fotoFile,
 });
 
 final class $$MotorsTableReferences
@@ -1824,6 +1933,16 @@ class $$MotorsTableFilterComposer
 
   ColumnFilters<int> get tahunSelesai => $composableBuilder(
     column: $table.tahunSelesai,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kategori => $composableBuilder(
+    column: $table.kategori,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fotoFile => $composableBuilder(
+    column: $table.fotoFile,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1891,6 +2010,16 @@ class $$MotorsTableOrderingComposer
     column: $table.tahunSelesai,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get kategori => $composableBuilder(
+    column: $table.kategori,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fotoFile => $composableBuilder(
+    column: $table.fotoFile,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MotorsTableAnnotationComposer
@@ -1923,6 +2052,12 @@ class $$MotorsTableAnnotationComposer
     column: $table.tahunSelesai,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get kategori =>
+      $composableBuilder(column: $table.kategori, builder: (column) => column);
+
+  GeneratedColumn<String> get fotoFile =>
+      $composableBuilder(column: $table.fotoFile, builder: (column) => column);
 
   Expression<T> sparepartMotorsRefs<T extends Object>(
     Expression<T> Function($$SparepartMotorsTableAnnotationComposer a) f,
@@ -1984,6 +2119,8 @@ class $$MotorsTableTableManager
                 Value<String> kodeModel = const Value.absent(),
                 Value<int> tahunMulai = const Value.absent(),
                 Value<int?> tahunSelesai = const Value.absent(),
+                Value<String?> kategori = const Value.absent(),
+                Value<String?> fotoFile = const Value.absent(),
               }) => MotorsCompanion(
                 id: id,
                 nama: nama,
@@ -1991,6 +2128,8 @@ class $$MotorsTableTableManager
                 kodeModel: kodeModel,
                 tahunMulai: tahunMulai,
                 tahunSelesai: tahunSelesai,
+                kategori: kategori,
+                fotoFile: fotoFile,
               ),
           createCompanionCallback:
               ({
@@ -2000,6 +2139,8 @@ class $$MotorsTableTableManager
                 Value<String> kodeModel = const Value.absent(),
                 required int tahunMulai,
                 Value<int?> tahunSelesai = const Value.absent(),
+                Value<String?> kategori = const Value.absent(),
+                Value<String?> fotoFile = const Value.absent(),
               }) => MotorsCompanion.insert(
                 id: id,
                 nama: nama,
@@ -2007,6 +2148,8 @@ class $$MotorsTableTableManager
                 kodeModel: kodeModel,
                 tahunMulai: tahunMulai,
                 tahunSelesai: tahunSelesai,
+                kategori: kategori,
+                fotoFile: fotoFile,
               ),
           withReferenceMapper: (p0) => p0
               .map(

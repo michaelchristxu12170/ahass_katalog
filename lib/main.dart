@@ -3,15 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import 'app/home_shell.dart';
 import 'app/theme.dart';
 import 'core/database/app_database.dart';
+import 'core/services/foto_service.dart';
 
-void main() {
-  runApp(AhassApp(db: AppDatabase()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final foto = await FotoService.buat();
+  runApp(AhassApp(db: AppDatabase(), foto: foto));
 }
 
 class AhassApp extends StatelessWidget {
-  const AhassApp({super.key, required this.db});
+  const AhassApp({super.key, required this.db, required this.foto});
 
   final AppDatabase db;
+  final FotoService foto;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +23,7 @@ class AhassApp extends StatelessWidget {
       title: 'AHASS Katalog',
       debugShowCheckedModeBanner: false,
       theme: temaHonda,
-      home: HomeShell(db: db),
+      home: HomeShell(db: db, foto: foto),
     );
   }
 }

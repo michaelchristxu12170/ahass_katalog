@@ -17,15 +17,21 @@ class SparepartDao extends DatabaseAccessor<AppDatabase>
       ..orderBy([(s) => OrderingTerm.asc(s.namaResmi)]);
     final kata = query.trim();
     if (kata.isNotEmpty) {
-      q.where((s) =>
-          s.kodePart.like('%${normalizeKode(kata)}%') |
-          s.namaResmi.like('%$kata%') |
-          s.namaPasaran.like('%$kata%'));
+      q.where(
+        (s) =>
+            s.kodePart.like('%${normalizeKode(kata)}%') |
+            s.namaResmi.like('%$kata%') |
+            s.namaPasaran.like('%$kata%'),
+      );
     }
     if (motorId != null) {
-      q.where((s) => s.id.isInQuery(selectOnly(sparepartMotors)
-        ..addColumns([sparepartMotors.sparepartId])
-        ..where(sparepartMotors.motorId.equals(motorId))));
+      q.where(
+        (s) => s.id.isInQuery(
+          selectOnly(sparepartMotors)
+            ..addColumns([sparepartMotors.sparepartId])
+            ..where(sparepartMotors.motorId.equals(motorId)),
+        ),
+      );
     }
     return q.watch();
   }
@@ -34,11 +40,15 @@ class SparepartDao extends DatabaseAccessor<AppDatabase>
       (select(spareparts)..where((s) => s.id.equals(id))).watchSingleOrNull();
 
   Stream<List<Motor>> watchMotorsOf(int sparepartId) {
-    final q = select(motors).join([
-      innerJoin(sparepartMotors, sparepartMotors.motorId.equalsExp(motors.id)),
-    ])
-      ..where(sparepartMotors.sparepartId.equals(sparepartId))
-      ..orderBy([OrderingTerm.asc(motors.nama)]);
+    final q =
+        select(motors).join([
+            innerJoin(
+              sparepartMotors,
+              sparepartMotors.motorId.equalsExp(motors.id),
+            ),
+          ])
+          ..where(sparepartMotors.sparepartId.equals(sparepartId))
+          ..orderBy([OrderingTerm.asc(motors.nama)]);
     return q.watch().map((rows) => [for (final r in rows) r.readTable(motors)]);
   }
 
@@ -60,8 +70,9 @@ class SparepartDao extends DatabaseAccessor<AppDatabase>
       if (id == null) {
         targetId = await into(spareparts).insert(row);
       } else {
-        final lama = await (select(spareparts)..where((s) => s.id.equals(id)))
-            .getSingle();
+        final lama = await (select(
+          spareparts,
+        )..where((s) => s.id.equals(id))).getSingle();
         if (row.fotoFile.present && row.fotoFile.value != lama.fotoFile) {
           fotoLama = lama.fotoFile;
         }
@@ -69,13 +80,15 @@ class SparepartDao extends DatabaseAccessor<AppDatabase>
         targetId = id;
       }
 
-      await (delete(sparepartMotors)
-            ..where((r) => r.sparepartId.equals(targetId)))
-          .go();
-      await batch((b) => b.insertAll(sparepartMotors, [
-            for (final m in motorIds)
-              SparepartMotorsCompanion.insert(sparepartId: targetId, motorId: m),
-          ]));
+      await (delete(
+        sparepartMotors,
+      )..where((r) => r.sparepartId.equals(targetId))).go();
+      await batch(
+        (b) => b.insertAll(sparepartMotors, [
+          for (final m in motorIds)
+            SparepartMotorsCompanion.insert(sparepartId: targetId, motorId: m),
+        ]),
+      );
       return (id: targetId, fotoLama: fotoLama);
     });
   }
@@ -83,8 +96,9 @@ class SparepartDao extends DatabaseAccessor<AppDatabase>
   /// Mengembalikan nama file foto yang harus dihapus (jika ada).
   Future<String?> remove(int id) {
     return transaction(() async {
-      final lama = await (select(spareparts)..where((s) => s.id.equals(id)))
-          .getSingleOrNull();
+      final lama = await (select(
+        spareparts,
+      )..where((s) => s.id.equals(id))).getSingleOrNull();
       await (delete(spareparts)..where((s) => s.id.equals(id))).go();
       return lama?.fotoFile;
     });

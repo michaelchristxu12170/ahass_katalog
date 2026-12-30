@@ -24,5 +24,7 @@ final temaHonda = ThemeData(
   navigationBarTheme: const NavigationBarThemeData(
     indicatorColor: Color(0x33E60012),
   ),
-  inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+  inputDecorationTheme: const InputDecorationTheme(
+    border: OutlineInputBorder(),
+  ),
 );

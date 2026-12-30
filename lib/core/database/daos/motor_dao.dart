@@ -10,12 +10,12 @@ part 'motor_dao.g.dart';
 class MotorDao extends DatabaseAccessor<AppDatabase> with _$MotorDaoMixin {
   MotorDao(super.db);
 
-  Stream<List<Motor>> watchAll() => (select(motors)
-        ..orderBy([
-          (m) => OrderingTerm.asc(m.nama),
-          (m) => OrderingTerm.asc(m.tahunMulai),
-        ]))
-      .watch();
+  Stream<List<Motor>> watchAll() =>
+      (select(motors)..orderBy([
+            (m) => OrderingTerm.asc(m.nama),
+            (m) => OrderingTerm.asc(m.tahunMulai),
+          ]))
+          .watch();
 
   Future<int> add(MotorsCompanion data) => into(motors).insert(data);
 
@@ -28,21 +28,20 @@ class MotorDao extends DatabaseAccessor<AppDatabase> with _$MotorDaoMixin {
 
   /// Baris yang bentrok dengan UNIQUE dilewati. Hasil: jumlah yang masuk.
   Future<int> insertSeed(List<MotorSeed> data) => transaction(() async {
-        final sebelum = (await select(motors).get()).length;
-        await batch((b) => b.insertAll(
-              motors,
-              [
-                for (final (nama, sub, kode, mulai, selesai) in data)
-                  MotorsCompanion.insert(
-                    nama: nama,
-                    subVarian: Value(sub),
-                    kodeModel: Value(kode),
-                    tahunMulai: mulai,
-                    tahunSelesai: Value(selesai),
-                  ),
-              ],
-              mode: InsertMode.insertOrIgnore,
-            ));
-        return (await select(motors).get()).length - sebelum;
-      });
+    final sebelum = (await select(motors).get()).length;
+    await batch(
+      (b) => b.insertAll(motors, [
+        for (final (nama, sub, kode, mulai, selesai, kategori) in data)
+          MotorsCompanion.insert(
+            nama: nama,
+            subVarian: Value(sub),
+            kodeModel: Value(kode),
+            tahunMulai: mulai,
+            tahunSelesai: Value(selesai),
+            kategori: Value(kategori),
+          ),
+      ], mode: InsertMode.insertOrIgnore),
+    );
+    return (await select(motors).get()).length - sebelum;
+  });
 }

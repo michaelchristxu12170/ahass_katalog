@@ -53,9 +53,11 @@ class _SetelanPageState extends State<SetelanPage> {
           ListTile(
             leading: const Icon(Icons.playlist_add),
             title: const Text('Muat Daftar Motor Awal'),
-            subtitle: Text(_sudah == true
-                ? 'Sudah pernah dimuat'
-                : '${daftarMotorAwal.length} motor, hanya bisa sekali'),
+            subtitle: Text(
+              _sudah == true
+                  ? 'Sudah pernah dimuat'
+                  : '${daftarMotorAwal.length} motor, hanya bisa sekali',
+            ),
             enabled: _sudah == false,
             onTap: _muat,
           ),

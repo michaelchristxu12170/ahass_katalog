@@ -1,13 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/database/app_database.dart';
+import '../core/services/foto_service.dart';
 import '../features/motor/motor_page.dart';
 import '../features/setelan/setelan_page.dart';
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.db});
+  const HomeShell({super.key, required this.db, required this.foto});
 
   final AppDatabase db;
+  final FotoService foto;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -23,7 +25,7 @@ class _HomeShellState extends State<HomeShell> {
         index: _tab,
         children: [
           const _Placeholder('Katalog'),
-          MotorPage(dao: widget.db.motorDao),
+          MotorPage(dao: widget.db.motorDao, foto: widget.foto),
           const _Placeholder('Belajar'),
           SetelanPage(dao: widget.db.motorDao),
         ],
@@ -33,7 +35,10 @@ class _HomeShellState extends State<HomeShell> {
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.inventory_2), label: 'Katalog'),
+          NavigationDestination(
+            icon: Icon(Icons.inventory_2),
+            label: 'Katalog',
+          ),
           NavigationDestination(icon: Icon(Icons.two_wheeler), label: 'Motor'),
           NavigationDestination(icon: Icon(Icons.school), label: 'Belajar'),
           NavigationDestination(icon: Icon(Icons.settings), label: 'Setelan'),

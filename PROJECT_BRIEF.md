@@ -16,7 +16,11 @@ Android pribadi, Flutter (dev di Windows), offline-first. Keputusan di sini FINA
 - Selisih = jual - CDN; % = selisih / CDN. Tampil "-" jika CDN null/0 atau jual null.
 - Backup: satu file JSON, foto base64, ada nomor versi, validasi, konfirmasi timpa, satu transaksi.
 - Modul C: `harga_cdn` TIDAK dikirim ke AI. API key terenkripsi, tidak ikut backup, tidak di-hardcode.
-- Tahap 2 (schemaVersion 2): ai_batches, chapters, questions, chapter_progress, mistakes, daily_activity, user_stats. `mistakes` pakai upsert (`jumlah_salah + 1`) dengan unique index pada `question_id` dan pada (`sparepart_id`, `tipe`).
+- Tahap 2 (schemaVersion 3): ai_batches, chapters, questions, chapter_progress, mistakes, daily_activity, user_stats. `mistakes` pakai upsert (`jumlah_salah + 1`) dengan unique index pada `question_id` dan pada (`sparepart_id`, `tipe`).
+
+- Motor (schemaVersion 2): `kategori` (matic/bebek/sport) dan `foto_file` opsional. Kompresi foto di Dart (paket `image`) karena Windows mengabaikan opsi `image_picker`.
+- Backup wajib memuat `kategori` dan `foto_file` motor, isi foto (base64), dan `seedDimuat`; restore mengaktifkan penanda seed jika true.
+- Tahap Belajar = schemaVersion 3.
 
 ## UI
 - Merah #CC0000–#E60012, putih, hitam arang; tombol/kartu 3D di area game.

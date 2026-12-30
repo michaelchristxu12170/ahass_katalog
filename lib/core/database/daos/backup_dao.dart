@@ -11,16 +11,20 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
   BackupDao(super.db);
 
   Future<
-      ({
-        List<Sparepart> parts,
-        List<Motor> motorList,
-        List<SparepartMotor> relasi
-      })> readAll() {
-    return transaction(() async => (
-          parts: await select(spareparts).get(),
-          motorList: await select(motors).get(),
-          relasi: await select(sparepartMotors).get(),
-        ));
+    ({
+      List<Sparepart> parts,
+      List<Motor> motorList,
+      List<SparepartMotor> relasi,
+    })
+  >
+  readAll() {
+    return transaction(
+      () async => (
+        parts: await select(spareparts).get(),
+        motorList: await select(motors).get(),
+        relasi: await select(sparepartMotors).get(),
+      ),
+    );
   }
 
   /// Timpa semua data. Jika ada satu baris gagal, seluruhnya dibatalkan.
@@ -37,12 +41,11 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(motors, [for (final m in motorList) m.toCompanion(false)]);
         b.insertAll(spareparts, [
           for (final p in parts)
-            p
-                .copyWith(kodePart: normalizeKode(p.kodePart))
-                .toCompanion(false),
+            p.copyWith(kodePart: normalizeKode(p.kodePart)).toCompanion(false),
         ]);
-        b.insertAll(
-            sparepartMotors, [for (final r in relasi) r.toCompanion(false)]);
+        b.insertAll(sparepartMotors, [
+          for (final r in relasi) r.toCompanion(false),
+        ]);
       });
     });
   }

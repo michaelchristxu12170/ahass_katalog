@@ -23,10 +23,17 @@ class Motors extends Table {
   IntColumn get tahunMulai => integer()();
   IntColumn get tahunSelesai => integer().nullable()(); // null = sekarang
 
+  // null = belum dikategorikan
+  // ignore: recursive_getters
+  TextColumn get kategori => text().nullable().check(
+    kategori.isIn(const ['matic', 'bebek', 'sport']),
+  )();
+  TextColumn get fotoFile => text().nullable()(); // nama file saja
+
   @override
   List<Set<Column>> get uniqueKeys => [
-        {nama, subVarian, kodeModel, tahunMulai},
-      ];
+    {nama, subVarian, kodeModel, tahunMulai},
+  ];
 }
 
 @TableIndex(name: 'idx_sparepart_motor_motor', columns: {#motorId})
