@@ -1,30 +1,28 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:ahass_katalog/core/seed/motor_seed.dart';
+import 'package:ahass_katalog/core/utils/normalize.dart';
+import 'package:ahass_katalog/core/utils/selisih.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:ahass_katalog/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('kode part dinormalisasi', () {
+    expect(normalizeKode('  06455-k59-a71 '), '06455-K59-A71');
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('selisih null jika harga tidak lengkap', () {
+    expect(hitungSelisih(null, 1000), isNull);
+    expect(hitungSelisih(0, 1000), isNull);
+    expect(hitungSelisih(1000, null), isNull);
+    expect(hitungSelisih(1000, 1200)?.rupiah, 200);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('seed motor tidak ganda dan tahunnya urut', () {
+    final kunci = {
+      for (final (nama, sub, kode, mulai, _) in daftarMotorAwal)
+        '$nama|$sub|$kode|$mulai',
+    };
+    expect(kunci.length, daftarMotorAwal.length);
+    for (final (_, _, _, mulai, selesai) in daftarMotorAwal) {
+      expect(selesai == null || selesai >= mulai, isTrue);
+    }
   });
 }
