@@ -3,12 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/database/app_database.dart';
 import '../../core/seed/motor_seed.dart';
 import '../../core/seed/sparepart_seed.dart';
+import '../../core/services/foto_service.dart';
 import '../../core/services/seed_service.dart';
+import 'backup_tiles.dart';
 
-class SetelanPage extends StatelessWidget {
-  const SetelanPage({super.key, required this.db});
+class SetelanPage extends StatefulWidget {
+  const SetelanPage({super.key, required this.db, required this.foto});
 
   final AppDatabase db;
+  final FotoService foto;
+
+  @override
+  State<SetelanPage> createState() => _SetelanPageState();
+}
+
+class _SetelanPageState extends State<SetelanPage> {
+  int _restore = 0; // memaksa tombol seed membaca ulang penanda
 
   @override
   Widget build(BuildContext context) {
@@ -16,15 +26,23 @@ class SetelanPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Setelan')),
       body: ListView(
         children: [
+          BackupTiles(
+            db: widget.db,
+            foto: widget.foto,
+            setelahRestore: () => setState(() => _restore++),
+          ),
+          const Divider(),
           _TombolSeed(
+            key: ValueKey('motor$_restore'),
             judul: 'Muat Daftar Motor Awal',
             keterangan: '${daftarMotorAwal.length} motor, hanya bisa sekali',
             satuan: 'motor',
             sudahDimuat: seedSudahDimuat,
             tandai: tandaiSeedDimuat,
-            muat: () => db.motorDao.insertSeed(daftarMotorAwal),
+            muat: () => widget.db.motorDao.insertSeed(daftarMotorAwal),
           ),
           _TombolSeed(
+            key: ValueKey('part$_restore'),
             judul: 'Muat Sparepart Fast Moving Awal',
             keterangan:
                 '${daftarSparepartAwal.length} part tanpa harga, hanya bisa '
@@ -32,7 +50,7 @@ class SetelanPage extends StatelessWidget {
             satuan: 'sparepart',
             sudahDimuat: seedPartSudahDimuat,
             tandai: tandaiSeedPartDimuat,
-            muat: () => db.sparepartDao.insertSeed(daftarSparepartAwal),
+            muat: () => widget.db.sparepartDao.insertSeed(daftarSparepartAwal),
           ),
         ],
       ),
@@ -42,6 +60,7 @@ class SetelanPage extends StatelessWidget {
 
 class _TombolSeed extends StatefulWidget {
   const _TombolSeed({
+    super.key,
     required this.judul,
     required this.keterangan,
     required this.satuan,

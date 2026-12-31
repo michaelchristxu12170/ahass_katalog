@@ -115,6 +115,7 @@ class _KatalogPageState extends State<KatalogPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Katalog')),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab_katalog',
         onPressed: _bukaForm,
         tooltip: 'Tambah sparepart',
         child: const Icon(Icons.add),

@@ -63,6 +63,7 @@ class _MotorPageState extends State<MotorPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Motor')),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab_motor',
         onPressed: _bukaForm,
         tooltip: 'Tambah motor',
         child: const Icon(Icons.add),

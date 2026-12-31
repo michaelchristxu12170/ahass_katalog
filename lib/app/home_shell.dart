@@ -28,7 +28,7 @@ class _HomeShellState extends State<HomeShell> {
           KatalogPage(db: widget.db, foto: widget.foto),
           MotorPage(dao: widget.db.motorDao, foto: widget.foto),
           const _Placeholder('Belajar'),
-          SetelanPage(db: widget.db),
+          SetelanPage(db: widget.db, foto: widget.foto),
         ],
       ),
       // NavigationBar sudah menangani safe area bawah.

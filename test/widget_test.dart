@@ -1,5 +1,6 @@
 import 'package:ahass_katalog/core/seed/motor_seed.dart';
 import 'package:ahass_katalog/core/seed/sparepart_seed.dart';
+import 'package:ahass_katalog/core/services/backup_service.dart';
 import 'package:ahass_katalog/core/utils/normalize.dart';
 import 'package:ahass_katalog/core/utils/rupiah.dart';
 import 'package:ahass_katalog/core/utils/selisih.dart';
@@ -53,6 +54,20 @@ void main() {
     expect(kode.length, daftarSparepartAwal.length);
     for (final s in daftarSparepartAwal) {
       expect(motor.containsAll(s.motor), isTrue, reason: s.kode);
+    }
+  });
+
+  test('validasi backup', () {
+    String json(String app, String foto) =>
+        '{"app":"$app","versi":1,"dibuat":"2026-12-31T10:00:00",'
+        '"motors":[],"spareparts":[],"sparepart_motors":[],"foto":$foto}';
+    expect(bacaBackup(json('ahass_katalog', '{}')).parts, isEmpty);
+    for (final salah in [
+      'bukan json',
+      json('lain', '{}'),
+      json('ahass_katalog', '{"../x.jpg":""}'),
+    ]) {
+      expect(() => bacaBackup(salah), throwsFormatException);
     }
   });
 }
