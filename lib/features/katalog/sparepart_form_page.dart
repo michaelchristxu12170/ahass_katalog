@@ -1,3 +1,5 @@
+import '../asisten/asisten.dart';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -235,6 +237,13 @@ class _SparepartFormPageState extends State<SparepartFormPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        actions: [
+          TombolAsisten(
+            layar: 'Form Sparepart',
+            isi: () =>
+                'kode: ${_kode.text}, nama resmi: ${_resmi.text}, pasaran: ${_pasaran.text}, CDN: ${_cdn.text}, jual: ${_jual.text}, moving: $_moving, catatan: ${_catatan.text}, id motor: $_motorIds',
+          ),
+        ],
         title: Text(widget.part == null ? 'Tambah Part' : 'Edit Part'),
       ),
       body: SafeArea(

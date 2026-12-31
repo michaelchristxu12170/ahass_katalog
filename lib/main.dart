@@ -1,3 +1,5 @@
+import 'features/asisten/asisten.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app/home_shell.dart';
@@ -8,7 +10,7 @@ import 'core/services/foto_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final foto = await FotoService.buat();
-  runApp(AhassApp(db: AppDatabase(), foto: foto));
+  runApp(AhassApp(db: asistenDb = AppDatabase(), foto: foto));
 }
 
 class AhassApp extends StatelessWidget {
@@ -23,6 +25,8 @@ class AhassApp extends StatelessWidget {
       title: 'AHASS Katalog',
       debugShowCheckedModeBanner: false,
       theme: temaHonda,
+      builder: (context, child) =>
+          RepaintBoundary(key: kunciLayar, child: child),
       home: HomeShell(db: db, foto: foto),
     );
   }

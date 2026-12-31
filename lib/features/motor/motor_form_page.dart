@@ -1,3 +1,5 @@
+import '../asisten/asisten.dart';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -140,6 +142,13 @@ class _MotorFormPageState extends State<MotorFormPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        actions: [
+          TombolAsisten(
+            layar: 'Form Motor',
+            isi: () =>
+                'nama: ${_nama.text}, sub: ${_sub.text}, kode: ${_kode.text}, tahun: ${_mulai.text}-${_selesai.text}, kategori: $_kategori',
+          ),
+        ],
         title: Text(widget.motor == null ? 'Tambah Motor' : 'Edit Motor'),
       ),
       body: SafeArea(

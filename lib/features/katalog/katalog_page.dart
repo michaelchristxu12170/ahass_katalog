@@ -1,3 +1,5 @@
+import '../asisten/asisten.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/database/app_database.dart';
@@ -113,7 +115,10 @@ class _KatalogPageState extends State<KatalogPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Katalog')),
+      appBar: AppBar(
+        actions: [TombolAsisten(layar: 'Katalog')],
+        title: const Text('Katalog'),
+      ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab_katalog',
         onPressed: _bukaForm,

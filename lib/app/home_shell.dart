@@ -1,3 +1,5 @@
+import '../features/asisten/asisten.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/database/app_database.dart';
@@ -57,7 +59,10 @@ class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(judul)),
+      appBar: AppBar(
+        actions: [TombolAsisten(layar: judul)],
+        title: Text(judul),
+      ),
       body: const Center(child: Text('Segera hadir')),
     );
   }

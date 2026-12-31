@@ -1,3 +1,5 @@
+import '../asisten/asisten.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/database/app_database.dart';
@@ -61,7 +63,10 @@ class _MotorPageState extends State<MotorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Motor')),
+      appBar: AppBar(
+        actions: [TombolAsisten(layar: 'Motor')],
+        title: const Text('Motor'),
+      ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab_motor',
         onPressed: _bukaForm,

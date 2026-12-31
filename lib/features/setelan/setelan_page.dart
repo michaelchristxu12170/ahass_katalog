@@ -1,3 +1,6 @@
+import '../asisten/pengaturan_asisten.dart';
+import '../asisten/asisten.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/database/app_database.dart';
@@ -23,7 +26,10 @@ class _SetelanPageState extends State<SetelanPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Setelan')),
+      appBar: AppBar(
+        actions: [TombolAsisten(layar: 'Setelan')],
+        title: const Text('Setelan'),
+      ),
       body: ListView(
         children: [
           BackupTiles(
@@ -31,6 +37,8 @@ class _SetelanPageState extends State<SetelanPage> {
             foto: widget.foto,
             setelahRestore: () => setState(() => _restore++),
           ),
+          const Divider(),
+          const PengaturanAsisten(),
           const Divider(),
           _TombolSeed(
             key: ValueKey('motor$_restore'),
