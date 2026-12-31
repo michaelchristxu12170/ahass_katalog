@@ -1,4 +1,5 @@
 import '../asisten/asisten.dart';
+import '../asisten/draf.dart';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
@@ -16,11 +17,14 @@ class SparepartFormPage extends StatefulWidget {
     required this.db,
     required this.foto,
     this.part,
+    this.draf,
   });
 
   final AppDatabase db;
   final FotoService foto;
   final Sparepart? part; // null = tambah
+
+  final Draf? draf; // isian awal dari asisten (hanya saat tambah)
 
   @override
   State<SparepartFormPage> createState() => _SparepartFormPageState();
@@ -28,17 +32,25 @@ class SparepartFormPage extends StatefulWidget {
 
 class _SparepartFormPageState extends State<SparepartFormPage> {
   final _form = GlobalKey<FormState>();
-  late final _kode = TextEditingController(text: widget.part?.kodePart);
-  late final _resmi = TextEditingController(text: widget.part?.namaResmi);
-  late final _pasaran = TextEditingController(text: widget.part?.namaPasaran);
+  late final _kode = TextEditingController(
+    text: widget.part?.kodePart ?? widget.draf?.isi['kode_part'],
+  );
+  late final _resmi = TextEditingController(
+    text: widget.part?.namaResmi ?? widget.draf?.isi['nama_resmi'],
+  );
+  late final _pasaran = TextEditingController(
+    text: widget.part?.namaPasaran ?? widget.draf?.isi['nama_pasaran'],
+  );
   late final _cdn = TextEditingController(
-    text: widget.part?.hargaCdn?.toString(),
+    text: widget.part?.hargaCdn?.toString() ?? widget.draf?.isi['harga_cdn'],
   );
   late final _jual = TextEditingController(
-    text: widget.part?.hargaJual?.toString(),
+    text: widget.part?.hargaJual?.toString() ?? widget.draf?.isi['harga_jual'],
   );
-  late final _catatan = TextEditingController(text: widget.part?.catatan);
-  late String? _moving = widget.part?.moving;
+  late final _catatan = TextEditingController(
+    text: widget.part?.catatan ?? widget.draf?.isi['catatan'],
+  );
+  late String? _moving = widget.part?.moving ?? widget.draf?.isi['moving'];
   late String? _fotoLama = widget.part?.fotoFile; // null jika dihapus user
   Uint8List? _fotoBaru;
   List<Motor>? _motors; // null = relasi belum termuat
@@ -60,7 +72,7 @@ class _SparepartFormPageState extends State<SparepartFormPage> {
     if (!mounted) return;
     setState(() {
       _motors = motors;
-      _motorIds = {for (final m in terhubung) m.id};
+      _motorIds = {for (final m in terhubung) m.id, ...?widget.draf?.motorIds};
     });
   }
 

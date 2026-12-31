@@ -13,6 +13,9 @@ class _PengaturanAsistenState extends State<PengaturanAsisten> {
   final _key = TextEditingController();
   final _model = TextEditingController(text: modelDefault);
 
+  bool _sembunyi = true;
+  bool _tersimpan = false;
+
   @override
   void initState() {
     super.initState();
@@ -23,6 +26,7 @@ class _PengaturanAsistenState extends State<PengaturanAsisten> {
     final key = await simpananAman.read(key: 'gemini_key');
     final model = await simpananAman.read(key: 'gemini_model');
     if (!mounted) return;
+    setState(() => _tersimpan = key?.isNotEmpty ?? false);
     _key.text = key ?? '';
     _model.text = model ?? modelDefault;
   }
@@ -42,6 +46,7 @@ class _PengaturanAsistenState extends State<PengaturanAsisten> {
       value: model.isEmpty ? modelDefault : model,
     );
     if (!mounted) return;
+    setState(() => _tersimpan = _key.text.trim().isNotEmpty);
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Pengaturan AI disimpan')));
   }
@@ -54,8 +59,18 @@ class _PengaturanAsistenState extends State<PengaturanAsisten> {
       children: [
         TextField(
           controller: _key,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'API key Gemini'),
+          obscureText: _sembunyi,
+          decoration: InputDecoration(
+            labelText: 'API key Gemini',
+            helperText: _tersimpan
+                ? '✓ API key tersimpan'
+                : 'Belum ada API key',
+            suffixIcon: IconButton(
+              tooltip: _sembunyi ? 'Lihat' : 'Sembunyikan',
+              icon: Icon(_sembunyi ? Icons.visibility : Icons.visibility_off),
+              onPressed: () => setState(() => _sembunyi = !_sembunyi),
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         TextField(

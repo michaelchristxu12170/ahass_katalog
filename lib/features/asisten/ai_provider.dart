@@ -13,6 +13,9 @@ typedef AlatAi = ({
 
 /// Netral terhadap penyedia. Loop tool ditangani di dalam implementasi.
 abstract class AiProvider {
+  /// Memutus permintaan yang sedang berjalan.
+  void batal();
+
   Future<String> kirim({
     required String sistem,
     required List<Giliran> riwayat,
@@ -26,6 +29,14 @@ class GeminiProvider implements AiProvider {
 
   final String apiKey;
   final String model;
+  HttpClient? _klien;
+  bool _batal = false;
+
+  @override
+  void batal() {
+    _batal = true;
+    _klien?.close(force: true);
+  }
 
   @override
   Future<String> kirim({
@@ -113,7 +124,9 @@ class GeminiProvider implements AiProvider {
   }
 
   Future<Map<String, dynamic>> _post(Object badan) async {
+    if (_batal) throw 'Dibatalkan.';
     final klien = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+    _klien = klien;
     try {
       final req = await klien.postUrl(
         Uri.https(
@@ -121,27 +134,40 @@ class GeminiProvider implements AiProvider {
           '/v1beta/models/$model:generateContent',
         ),
       );
+      if (_batal) throw 'Dibatalkan.';
       req.headers
         ..contentType = ContentType.json
         ..set('x-goog-api-key', apiKey);
       req.add(utf8.encode(jsonEncode(badan)));
       final res = await req.close().timeout(const Duration(seconds: 60));
-      final teks = await res.transform(utf8.decoder).join();
-      if (res.statusCode != 200) {
-        throw switch (res.statusCode) {
-          429 => 'Kuota gratis habis atau terlalu cepat. Coba lagi nanti.',
-          404 => 'Model "$model" tidak tersedia. Ganti di Setelan.',
-          401 || 403 => 'API key ditolak. Periksa di Setelan.',
-          _ => 'Gemini error ${res.statusCode}: $teks',
-        };
-      }
+      final teks = await res
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 60));
+      if (res.statusCode != 200) throw _pesanGalat(res.statusCode, teks);
       return jsonDecode(teks) as Map<String, dynamic>;
     } on IOException {
-      throw 'Tidak bisa terhubung. Periksa internet.';
+      throw _batal ? 'Dibatalkan.' : 'Tidak bisa terhubung. Periksa internet.';
     } on TimeoutException {
-      throw 'Waktu habis menunggu jawaban.';
+      throw 'Server terlalu lama menjawab. Coba lagi sebentar.';
+    } on FormatException {
+      throw 'Balasan server tidak terbaca. Coba lagi.';
     } finally {
       klien.close(force: true);
     }
   }
+
+  /// Pesan singkat; JSON mentah dari server tidak ditampilkan.
+  String _pesanGalat(int kode, String badan) => switch (kode) {
+    429 => 'Batas kuota gratis tercapai. Tunggu sebentar, atau ganti model di Setelan.',
+    503 =>
+      'Model sedang ramai. Coba lagi sebentar, atau ganti model di Setelan.',
+    500 || 502 || 504 => 'Server Gemini bermasalah. Coba lagi sebentar.',
+    404 => 'Model "$model" tidak tersedia. Ganti nama model di Setelan.',
+    401 || 403 => 'API key ditolak. Periksa di Setelan.',
+    400 when badan.contains('API key') =>
+      'API key tidak valid. Periksa di Setelan.',
+    400 => 'Permintaan ditolak. Hapus chat lalu coba lagi.',
+    _ => 'Gemini gagal (kode $kode). Coba lagi.',
+  };
 }

@@ -1,4 +1,5 @@
 import '../asisten/asisten.dart';
+import '../asisten/draf.dart';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
@@ -16,11 +17,14 @@ class MotorFormPage extends StatefulWidget {
     required this.dao,
     required this.foto,
     this.motor,
+    this.draf,
   });
 
   final MotorDao dao;
   final FotoService foto;
   final Motor? motor; // null = tambah
+
+  final Draf? draf; // isian awal dari asisten (hanya saat tambah)
 
   @override
   State<MotorFormPage> createState() => _MotorFormPageState();
@@ -28,17 +32,27 @@ class MotorFormPage extends StatefulWidget {
 
 class _MotorFormPageState extends State<MotorFormPage> {
   final _form = GlobalKey<FormState>();
-  late final _nama = TextEditingController(text: widget.motor?.nama);
-  late final _sub = TextEditingController(text: widget.motor?.subVarian);
-  late final _kode = TextEditingController(text: widget.motor?.kodeModel);
+  late final _nama = TextEditingController(
+    text: widget.motor?.nama ?? widget.draf?.isi['nama'],
+  );
+  late final _sub = TextEditingController(
+    text: widget.motor?.subVarian ?? widget.draf?.isi['sub_varian'],
+  );
+  late final _kode = TextEditingController(
+    text: widget.motor?.kodeModel ?? widget.draf?.isi['kode_model'],
+  );
   late final _mulai = TextEditingController(
-    text: widget.motor?.tahunMulai.toString(),
+    text:
+        widget.motor?.tahunMulai.toString() ?? widget.draf?.isi['tahun_mulai'],
   );
   late final _selesai = TextEditingController(
-    text: widget.motor?.tahunSelesai?.toString(),
+    text:
+        widget.motor?.tahunSelesai?.toString() ??
+        widget.draf?.isi['tahun_selesai'],
   );
   bool _menyimpan = false;
-  late String? _kategori = widget.motor?.kategori;
+  late String? _kategori =
+      widget.motor?.kategori ?? widget.draf?.isi['kategori'];
   late String? _fotoLama = widget.motor?.fotoFile; // null jika dihapus user
   Uint8List? _fotoBaru;
   bool _memproses = false;
