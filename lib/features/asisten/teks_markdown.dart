@@ -33,8 +33,24 @@ class TeksMarkdown extends StatelessWidget {
     return hasil;
   }
 
+  /// Teks dipecah di setiap baris `---` agar pemisahnya berupa Divider.
   @override
   Widget build(BuildContext context) {
+    final bagian = teks.split(RegExp(r'^\s*-{3,}\s*$', multiLine: true));
+    return SelectionArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, b) in bagian.indexed) ...[
+            if (i > 0) const Divider(height: 16, thickness: 1),
+            if (b.trim().isNotEmpty) _blok(b.trim()),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _blok(String teks) {
     const judul = TextStyle(fontWeight: FontWeight.bold, fontSize: 16);
     final baris = teks.split('\n');
     final spans = <InlineSpan>[];
@@ -43,8 +59,6 @@ class TeksMarkdown extends StatelessWidget {
       final butir = RegExp(r'^(\s*)[-*]\s+(.*)').firstMatch(b);
       if (h != null) {
         spans.add(TextSpan(style: judul, children: _sebaris(h[1]!)));
-      } else if (RegExp(r'^\s*-{3,}\s*$').hasMatch(b)) {
-        spans.add(const TextSpan(text: '────────────'));
       } else if (butir != null) {
         spans.add(TextSpan(text: '${butir[1]}  •  '));
         spans.addAll(_sebaris(butir[2]!));
@@ -53,6 +67,6 @@ class TeksMarkdown extends StatelessWidget {
       }
       if (i < baris.length - 1) spans.add(const TextSpan(text: '\n'));
     }
-    return SelectableText.rich(TextSpan(children: spans));
+    return Text.rich(TextSpan(children: spans));
   }
 }

@@ -1,5 +1,6 @@
 import 'teks_markdown.dart';
 import 'draf.dart';
+import 'kartu_draf.dart';
 import '../motor/motor_form_page.dart';
 import '../katalog/sparepart_form_page.dart';
 import '../../core/services/foto_service.dart';
@@ -43,6 +44,19 @@ const _saran = {
     'Gejala part ini perlu diganti',
   ],
   'Form Motor': ['Part fast moving motor ini', 'Perawatan berkala motor ini'],
+};
+
+const _ikonSaran = {
+  'Audit part belum berharga': Icons.sell_outlined,
+  'Cek label verifikasi DMS': Icons.verified_outlined,
+  'Part mana yang tanpa motor?': Icons.link_off,
+  'Ringkas data motor': Icons.summarize_outlined,
+  'Motor mana yang belum punya part?': Icons.two_wheeler,
+  'Jelaskan ke pelanggan': Icons.record_voice_over_outlined,
+  'Usulkan nama pasaran': Icons.label_outline,
+  'Gejala part ini perlu diganti': Icons.build_outlined,
+  'Part fast moving motor ini': Icons.speed,
+  'Perawatan berkala motor ini': Icons.event_repeat,
 };
 
 class TombolAsisten extends StatelessWidget {
@@ -223,7 +237,6 @@ class _PanelState extends State<_Panel> {
 
   Widget _pesan(int i) {
     final g = _riwayat[i];
-    final warna = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: g.dariUser
           ? CrossAxisAlignment.end
@@ -261,52 +274,127 @@ class _PanelState extends State<_Panel> {
           ),
         ),
         for (final d in _drafPesan[i] ?? const <Draf>[])
-          Card(
-            shape: RoundedRectangleBorder(
-              side: BorderSide(color: warna.primary),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: ListTile(
-              title: Text(
-                'Kartu Draf: ${d.isi[d.motor ? 'nama' : 'nama_resmi']}',
+          KartuDraf(d, onBuka: () => _bukaForm(d)),
+      ],
+    );
+  }
+
+  Widget _chipSaran(String s) => ActionChip(
+    avatar: Icon(
+      _ikonSaran[s] ?? Icons.bolt,
+      size: 16,
+      color: Theme.of(context).colorScheme.primary,
+    ),
+    label: Text(s),
+    backgroundColor: const Color(0xFFFFF0F0),
+    side: BorderSide.none,
+    shape: const StadiumBorder(),
+    onPressed: () => _kirim(s),
+  );
+
+  Widget _kosong(List<String> saran) => LayoutBuilder(
+    builder: (context, batas) => SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: batas.maxHeight,
+          minWidth: batas.maxWidth,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.auto_awesome,
+                size: 44,
+                color: Theme.of(context).colorScheme.primary
+                    .withValues(alpha: 0.5),
               ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final e in d.isi.entries)
-                    if (e.value.isNotEmpty)
-                      Text('${e.key.replaceAll('_', ' ')}: ${e.value}'),
-                  if (d.motorTeks.isNotEmpty)
-                    Text('motor: ${d.motorTeks.join('; ')}'),
-                  if (d.ada != null)
-                    Text(
-                      'Kode sudah ada di database. Data lama tidak ditimpa.',
-                      style: TextStyle(color: warna.error),
-                    ),
-                  FilledButton(
-                    onPressed: () => _bukaForm(d),
-                    child: Text(
-                      d.ada == null ? 'Buka di Form' : 'Buka data yang ada',
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 12),
+              const Text(
+                'Halo! Tanyakan soal motor Honda atau data katalog Anda.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [for (final s in saran) _chipSaran(s)],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _kolomInput() {
+    const pil = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(28)),
+      borderSide: BorderSide.none,
+    );
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _input,
+              onSubmitted: _kirim,
+              decoration: const InputDecoration(
+                hintText: 'Tanya asisten',
+                filled: true,
+                fillColor: Color(0xFFF4F4F4),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                border: pil,
+                enabledBorder: pil,
+                focusedBorder: pil,
               ),
             ),
           ),
-      ],
+          const SizedBox(width: 8),
+          IconButton.filled(
+            tooltip: 'Kirim',
+            style: IconButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Colors.white,
+              shape: const CircleBorder(),
+            ),
+            icon: const Icon(Icons.send),
+            onPressed: _status != null ? null : () => _kirim(_input.text),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoGalat(String galat) {
+    if (galat != 'Dibatalkan.') {
+      return Padding(
+        padding: const EdgeInsets.all(8),
+        child: Text(
+          galat,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      );
+    }
+    return const Chip(
+      avatar: Icon(Icons.info_outline, size: 16, color: Colors.black54),
+      label: Text('Dibatalkan.', style: TextStyle(color: Colors.black54)),
+      backgroundColor: Color(0xFFEEEEEE),
+      side: BorderSide.none,
+      shape: StadiumBorder(),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final warna = Theme.of(context).colorScheme;
-    final saran = [
-      for (final s in _saran[widget.layar] ?? const <String>[])
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: ActionChip(label: Text(s), onPressed: () => _kirim(s)),
-        ),
-    ];
+    final saran = _saran[widget.layar] ?? const <String>[];
     return Container(
       decoration: BoxDecoration(
         border: Border(left: BorderSide(color: Theme.of(context).dividerColor)),
@@ -334,6 +422,7 @@ class _PanelState extends State<_Panel> {
                         : () => setState(() {
                             _riwayat.clear();
                             _drafPesan.clear();
+                            _galat = null;
                           }),
                   ),
                   IconButton(
@@ -357,7 +446,13 @@ class _PanelState extends State<_Panel> {
                   ),
                   if (widget.gambar != null)
                     FilterChip(
-                      label: const Text('Lampirkan screenshot layar'),
+                      tooltip: 'Lampirkan screenshot layar',
+                      avatar: Icon(
+                        _lampir ? Icons.check : Icons.screenshot_monitor,
+                        size: 16,
+                      ),
+                      showCheckmark: false,
+                      label: const Text('Screenshot'),
                       selected: _lampir,
                       onSelected: (v) => setState(() => _lampir = v),
                     ),
@@ -366,18 +461,7 @@ class _PanelState extends State<_Panel> {
             ),
             Expanded(
               child: _riwayat.isEmpty
-                  ? SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          const Text(
-                            'Halo! Tanyakan soal motor Honda atau data katalog Anda.',
-                          ),
-                          const SizedBox(height: 12),
-                          Wrap(runSpacing: 8, children: saran),
-                        ],
-                      ),
-                    )
+                  ? _kosong(saran)
                   : ListView.builder(
                       reverse: true,
                       padding: const EdgeInsets.all(12),
@@ -401,31 +485,22 @@ class _PanelState extends State<_Panel> {
                 ],
               ),
             ],
-            if (_galat != null)
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(_galat!, style: TextStyle(color: warna.error)),
-              ),
+            if (_galat != null) _infoGalat(_galat!),
             if (_riwayat.isNotEmpty)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(children: saran),
-              ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: TextField(
-                controller: _input,
-                onSubmitted: _kirim,
-                decoration: InputDecoration(
-                  hintText: 'Tanya asisten',
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.send),
-                    onPressed: () => _kirim(_input.text),
-                  ),
+                child: Row(
+                  children: [
+                    for (final s in saran)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: _chipSaran(s),
+                      ),
+                  ],
                 ),
               ),
-            ),
+            _kolomInput(),
           ],
         ),
       ),
